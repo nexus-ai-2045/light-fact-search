@@ -254,3 +254,16 @@ test("punctuation in keywords is preserved, but a URL within a phrase stops befo
     assert.equal((await search(raw)).query, raw);
   }
 });
+
+test("bare release references allow dots in repository names", async t => {
+  const calls: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    calls.push(url);
+    return Response.json({ ...release, html_url: "https://github.com/example/project.js/releases/tag/v1" });
+  });
+  const result = await search("example/project.js/releases/tag/v1");
+  assert.equal(result.status, "complete");
+  assert.deepEqual(calls, ["https://api.github.com/repos/example/project.js/releases/tags/v1"]);
+  await assert.rejects(search("see example/project.js/releases/tag/v1"), RangeError);
+  assert.equal(calls.length, 1);
+});
