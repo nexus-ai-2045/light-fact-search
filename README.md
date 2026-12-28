@@ -14,7 +14,7 @@ Node.js 24 で `src/lib/desk/search.server.ts` の `search(query)` を呼ぶと�
 
 - `fetchedAt` は検索開始時刻、`expiresAt` は再利用期限。候補の `date` は論文の公表日か Release の公開日で、いずれも UTC。リンク先の本文や更新履歴の照合は人が行う。
 - `sourceKey` は DOI、arXiv ID、GitHub リポジトリをもとに作り、同じキーや同じ URL の候補をまとめる。`sourceCount` はまとめた件数。独立した裏付けの数は未判定。すべての候補に `verification: "candidate"` を付ける。`compose` は日付付き候補をローカルで整形し、`model` は常に `null` になる。
-- `status` が `complete` のとき、候補のメタデータをプロセス内で最長6時間、最大128件の検索分まで再利用する。検索語を正規化したハッシュをキーにする。通常のキーワードは両サービスへ送る。英数字などの単純な `owner/repository` と、同形式の GitHub URL（単純なタグの `/releases/tag/v1.0` を含む）は GitHub の該当リポジトリだけを検索する。検索語、回答、ページ本文をディスクに保存しない。
+- `status` が `complete` のとき、候補のメタデータをプロセス内で最長6時間、最大128件の検索分まで再利用する。検索語を正規化したハッシュをキーにする。通常のキーワードは両サービスへ送る。英数字などの単純な `owner/repository` と、同形式の GitHub URL（単純なタグの `/releases/tag/v1.0` を含む）は GitHub の該当リポジトリだけを検索する。URLのクエリとフラグメントは取得先に渡さず、対応外のURLはキーワード検索にも渡さない。検索語、回答、ページ本文をディスクに保存しない。
 - 一部取得失敗（`partial`）、取得不能（`unavailable`）、正常な0件（`empty`）は再利用しない。`cacheHit` は保存済みの候補を再利用したときだけ真になる。
 
 外部通信をモックで置き換えたローカルテストは Node.js 24 で実行できる。CI は TypeScript の構文を検査する。

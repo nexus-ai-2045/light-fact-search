@@ -189,3 +189,28 @@ test("a mismatched tag never falls back to a nearby release", async t => {
   assert.equal(result.status, "unavailable");
   assert.deepEqual(calls, ["https://api.github.com/repos/example/project/releases/tags/v2"]);
 });
+
+test("release tags preserve case and strip tracking before leaving the process", async t => {
+  const calls: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    calls.push(url);
+    return Response.json({ ...release, tag_name: "v2+Build",
+      html_url: "https://github.com/Example/Project/releases/tag/v2%2BBuild" });
+  });
+  const result = await search("https://github.com/example/project/releases/tag/v2%2BBuild?ref=feed#details");
+  assert.equal(result.status, "complete");
+  assert.equal(result.hits[0].sourceKey, "github:example/project");
+  assert.equal((await search("https://github.com/example/project/releases/tag/v2%2Bbuild")).status, "unavailable");
+  assert.deepEqual(calls, ["https://api.github.com/repos/example/project/releases/tags/v2%2BBuild",
+                          "https://api.github.com/repos/example/project/releases/tags/v2%2Bbuild"]);
+});
+
+test("unsupported URLs are never sent to keyword search", async t => {
+  const { calls } = providers(t);
+  for (const raw of ["https://github.com/example/project/issues/2", "https://github.com/example/project/releases/tag/%",
+                     "https://example.com/private", "https://example@github.com/u/r", "https://github.com/u/a/../r",
+                     "https://github.com/u/b/releases/tag/v1%2Ftest", "https://github.com/u/r/releases/tag/.."]) {
+    await assert.rejects(search(raw), RangeError);
+  }
+  assert.deepEqual(calls, []);
+});

@@ -98,19 +98,38 @@ async function fromPapers(query: string): Promise<Batch> {
 }
 
 function isReleaseUrl(value: unknown, name: string, tag: string): value is string {
-  const prefix = "https://github.com/" + name + "/releases/tag/";
-  if (typeof value !== "string" || value.length > 2048 || !value.startsWith(prefix) || /[\s?#\\]/.test(value)) return false;
+  if (typeof value !== "string" || value.length > 2048 || /[\s?#\\]/.test(value)) return false;
   try {
-    return new URL(value).href === value && decodeURIComponent(value.slice(prefix.length)) === tag;
+    const parsed = new URL(value);
+    const path = /^\/([^/]+\/[^/]+)\/releases\/tag\/(.+)$/.exec(parsed.pathname);
+    return parsed.origin === "https://github.com" && !parsed.username && !parsed.password
+      && parsed.href === value && !!path && path[1].toLowerCase() === name.toLowerCase()
+      && decodeURIComponent(path[2]) === tag;
   } catch {
     return false;
   }
 }
 
 function exactRepo(query: string) {
-  // Dropping a requested tag or choosing a similarly named fork would misattribute the update.
-  const match = /^(?:https:\/\/github\.com\/)?([A-Za-z0-9][A-Za-z0-9-]*\/[\w.-]+)(?:\/releases\/tag\/([A-Za-z0-9._+-]+))?\/?$/.exec(query);
-  if (!match || [".", ".."].includes(match[1].split("/")[1]) || [".", ".."].includes(match[2])) return null;
+  const isUrl = /^[a-z][\w+.-]*:\/\//i.test(query) || /^(?:www\.)?github\.com\//i.test(query);
+  let path = query;
+  if (isUrl) {
+    try {
+      const url = new URL(query);
+      if (!/^https:\/\/github\.com\//i.test(query) || url.origin !== "https://github.com" ||
+          url.username || url.password || /[\s\\]/.test(query) ||
+          query.split(/[?#]/)[0].slice("https://github.com".length) !== url.pathname) throw new Error();
+      if (/%2f/i.test(url.pathname)) throw new Error();
+      path = decodeURIComponent(url.pathname.slice(1));
+    } catch {
+      throw new RangeError("検索には正規の公開GitHubリポジトリまたはリリースURLを指定してください。");
+    }
+  }
+  const match = /^([A-Za-z0-9][A-Za-z0-9-]*\/[\w.-]+)(?:\/releases\/tag\/([A-Za-z0-9._+-]+))?\/?$/.exec(path);
+  if (!match || [".", ".."].includes(match[1].split("/")[1]) || [".", ".."].includes(match[2])) {
+    if (isUrl || query.includes("/releases/tag/")) throw new RangeError("未対応のリリースURLです。");
+    return null;
+  }
   return { name: match[1], tag: match[2] };
 }
 
