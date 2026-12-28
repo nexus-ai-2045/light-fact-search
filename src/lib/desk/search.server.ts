@@ -128,11 +128,6 @@ function isReleaseUrl(value: unknown, name: string, tag: string): value is strin
 
 function exactRepo(query: string) {
   const isUrl = /^[a-z][\w+.-]*:\/\//i.test(query) || /^(?:www\.)?github\.com\//i.test(query);
-  const hasLink = query.split(/\s+/u).some(word =>
-    /\/\/|\bwww\.|https?:|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:[/?#]|:\d+\/)|\w+\/[\w.-]+[?#]/i.test(word));
-  if (!isUrl && hasLink) {
-    throw new RangeError("URLは公開GitHubリポジトリまたはリリースだけを指定してください。");
-  }
   let path = query;
   if (isUrl) {
     try {
@@ -147,6 +142,11 @@ function exactRepo(query: string) {
     }
   }
   const match = /^([A-Za-z0-9][A-Za-z0-9-]*\/[\w.-]+)(?:\/releases\/tag\/([A-Za-z0-9._+-]+))?\/?$/.exec(path);
+  const hasLink = query.split(/\s+/u).some(word =>
+    /\/\/|\bwww\.|https?:|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:[/?#]|:\d+\/)|\w+\/[\w.-]+[?#]/i.test(word));
+  if (!isUrl && !match?.[2] && hasLink) {
+    throw new RangeError("URLは公開GitHubリポジトリまたはリリースだけを指定してください。");
+  }
   if (!match || [".", ".."].includes(match[1].split("/")[1]) || [".", ".."].includes(match[2])) {
     if (isUrl || query.includes("/releases/tag/")) throw new RangeError("未対応のリリースURLです。");
     return null;
