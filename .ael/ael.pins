@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "invariant.candidates_only": {
+      "verifier_files": {
+        "tests/search.test.ts": {
+          "content_hash": "d8d6f0d1403c7f4017de8d8348380fe75bda2e648dbf6d64f85fb389335339d3"
+        }
+      }
+    },
+    "invariant.expired_evidence": {
+      "verifier_files": {
+        ".claude/skills/verify-light-fact-search/verify-cli.mjs": {
+          "content_hash": "a172811b4b28efb3daa0ab5fe330e65028ff23394cbbcb3552dbd9da5869fd92"
+        }
+      }
+    },
+    "invariant.independent_origins": {
+      "verifier_files": {
+        "tests/judge.test.ts": {
+          "content_hash": "a4e675c840a6850443961b8b5dd94f1f614ef3259b37e3deeb62665955329733"
+        }
+      }
+    },
+    "component.compose": {
+      "signatures": {
+        "src::lib::desk::compose.server::compose": {
+          "file": "src/lib/desk/compose.server.ts",
+          "signature_hash": "079094619d6bbfc185d07e4f279f2896436f00aeba9a74dbe4555d2b6bb87a7c"
+        }
+      }
+    },
+    "component.judge": {
+      "signatures": {
+        "src::lib::desk::judge::judge": {
+          "file": "src/lib/desk/judge.ts",
+          "signature_hash": "91609a367f544ad8be3647370501e178caa86eba24496710ab76929b8650c6d1"
+        }
+      }
+    },
+    "component.search": {
+      "signatures": {
+        "src::lib::desk::search.server::candidateIdentity": {
+          "file": "src/lib/desk/search.server.ts",
+          "signature_hash": "e19152bc1c7b04535beac3ab78415a301a8fc65b00954f801b49f9fb3290fde3"
+        },
+        "src::lib::desk::search.server::gather": {
+          "file": "src/lib/desk/search.server.ts",
+          "signature_hash": "4ad765a54990381fcc171a586e854f546690f27ee2096603f98cfc63220f16ff"
+        },
+        "src::lib::desk::search.server::search": {
+          "file": "src/lib/desk/search.server.ts",
+          "signature_hash": "b091f19bcf42ada56b69379fa2aa697fc07d9230129483d4aa9e60fe317ff0bb"
+        }
+      }
+    }
+  }
+}

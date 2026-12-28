@@ -54,3 +54,15 @@ git diff --check
 ```
 
 オフラインの判定コマンドは、公開サービスやフォロー確認を起動しない。
+
+## 変更を確かめる
+
+[Verify の手順と機能一覧](.claude/skills/verify-light-fact-search/SKILL.md)に沿って、リポジトリのルートで次を実行する。Node.js 24 の CLI で通常の判定、期限切れ、不正入力を再現し、検索と判定のテストを実行する。外部サービスへの照会は含まない。
+
+```sh
+node .claude/skills/verify-light-fact-search/verify-cli.mjs
+node --test tests/*.test.ts
+ael --no-daemon check --strict
+```
+
+3行目には AEL（Agentic Engineering Language、動作確認は 0.3.0）を使う。[設計上の約束](.ael/system.k)とコードを照合し、検索・整形から判定への依存や、関数の定義と検証ファイルの変更を検出する。失敗時は差分を確認し、検証内容と変更理由をレビューしてから固定値を更新する。AEL の検査結果と Node.js の実行結果は別々に記録する。AEL が無ければ設計の検査は未実施とする。
