@@ -236,3 +236,15 @@ test("URLs without a scheme or embedded in keywords do not leak into search", as
   }
   assert.deepEqual(calls, []);
 });
+
+test("punctuation in keywords is preserved, but a URL within a phrase stops before dispatch", async t => {
+  const { calls } = providers(t);
+  for (const raw of ["詳細 www.example.org/path?ref=abc", "調べる：example.org/q?a=b", "see //example.org/path",
+                     "check user/repo?ref=feed", "追記 https://github.com/org/proj#private"]) {
+    await assert.rejects(search(raw), RangeError);
+  }
+  assert.equal(calls.length, 0);
+  for (const raw of ["C#", "C# 14", "what?", "F# types"]) {
+    assert.equal((await search(raw)).query, raw);
+  }
+});

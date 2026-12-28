@@ -128,8 +128,9 @@ function isReleaseUrl(value: unknown, name: string, tag: string): value is strin
 
 function exactRepo(query: string) {
   const isUrl = /^[a-z][\w+.-]*:\/\//i.test(query) || /^(?:www\.)?github\.com\//i.test(query);
-  if (!isUrl && (/\/\/|^www\.|^https?:|^[\w.-]+\.[a-z]+\/|^\S+[?#]/i.test(query)
-      || /(?:^|\s)\S+:\/\//.test(query))) {
+  const hasLink = query.split(/\s+/u).some(word =>
+    /\/\/|\bwww\.|https?:|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:[/?#]|:\d+\/)|\w+\/[\w.-]+[?#]/i.test(word));
+  if (!isUrl && hasLink) {
     throw new RangeError("URLは公開GitHubリポジトリまたはリリースだけを指定してください。");
   }
   let path = query;
