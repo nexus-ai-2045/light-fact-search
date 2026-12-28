@@ -271,3 +271,25 @@ export async function search(raw: string, options?: { refresh?: boolean }) {
 }
 
 export const deskConstants = { FREE_PER_DAY, CACHE_MS, MAX_ENTRIES, GATE, todayJst };
+
+export function candidateIdentity(sourceKey: string, url: string): string | null {
+  if (url.length > 2048) return null;
+  const doi = doiUrl.exec(url);
+  const arxiv = arxivUrl.exec(url);
+  if (doi || arxiv) {
+    if (new URL(url).href !== url) return null;
+    if (doi) return sourceKey === "doi:" + doi[1].toLowerCase() ? sourceKey : null;
+    // OpenAlex can link an arXiv copy to a published DOI.
+    const key = "arxiv:" + arxiv?.[1].toLowerCase();
+    const published = sourceKey.startsWith("doi:") && sourceKey === sourceKey.toLowerCase()
+      && doiUrl.test("https://doi.org/" + sourceKey.slice(4));
+    return sourceKey === key || published ? key : null;
+  }
+  const release = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/releases\/tag\/(.+)$/.exec(url);
+  if (!release || sourceKey !== "github:" + release[1].toLowerCase()) return null;
+  try {
+    return isReleaseUrl(url, release[1], decodeURIComponent(release[2])) ? sourceKey : null;
+  } catch {
+    return null;
+  }
+}
