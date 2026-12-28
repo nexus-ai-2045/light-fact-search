@@ -214,3 +214,25 @@ test("unsupported URLs are never sent to keyword search", async t => {
   }
   assert.deepEqual(calls, []);
 });
+
+test("a DOI and two arXiv forms join using either identifier", async t => {
+  const { fixtures } = providers(t);
+  fixtures.repositories = () => Response.json({ items: [] });
+  fixtures.papers = () => Response.json({ results: [
+    paper,
+    { ...paper, ids: {}, publication_date: "2024-05-03", open_access: { oa_url: "https://arxiv.org/pdf/2401.12345v2.pdf" } },
+    { ...paper, open_access: { oa_url: "https://arxiv.org/abs/2401.12345v1" } },
+  ] });
+  const result = await search("source aliases");
+  assert.equal(result.sourceCount, 1);
+  assert.equal(result.hits[0].date, "2024-05-03");
+});
+
+test("URLs without a scheme or embedded in keywords do not leak into search", async t => {
+  const { calls } = providers(t);
+  for (const raw of ["//example.org/path?ref=abc", "www.example.com/link", "see https://example.org/secret",
+                     "other.com/path?key=example", "https:/github.com/a/b", "x/y/releases/tag/%"]) {
+    await assert.rejects(search(raw), RangeError);
+  }
+  assert.deepEqual(calls, []);
+});

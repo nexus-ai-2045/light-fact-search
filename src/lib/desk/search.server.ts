@@ -93,8 +93,24 @@ async function fromPapers(query: string): Promise<Batch> {
   const data = await getJson(`https://api.openalex.org/works?search=${encodeURIComponent(query)}&per-page=4&select=display_name,publication_date,ids,open_access`);
   if (!Array.isArray(data?.results)) return { hits: [], complete: false };
   const works = data.results.slice(0, 4);
-  const hits = works.map(paperHit).filter(hit => hit !== null);
-  return { hits, complete: hits.length === works.length };
+  const valid = works.map(paperHit).filter(hit => hit !== null);
+  // A single work may join a DOI-only result to an arXiv-only result.
+  const groups: { ids: Set<string>; newest: Hit }[] = [];
+  for (const hit of valid) {
+    const ids = new Set([hit.sourceKey]);
+    const arxiv = arxivUrl.exec(hit.url);
+    if (arxiv) ids.add("arxiv:" + arxiv[1].toLowerCase());
+    let newest = hit;
+    for (let i = groups.length - 1; i >= 0; i--) {
+      const group = groups[i];
+      if (![...ids].some(id => group.ids.has(id))) continue;
+      for (const id of group.ids) ids.add(id);
+      if (group.newest.date >= newest.date) newest = group.newest;
+      groups.splice(i, 1);
+    }
+    groups.push({ ids, newest });
+  }
+  return { hits: groups.map(group => group.newest), complete: valid.length === works.length };
 }
 
 function isReleaseUrl(value: unknown, name: string, tag: string): value is string {
@@ -112,6 +128,10 @@ function isReleaseUrl(value: unknown, name: string, tag: string): value is strin
 
 function exactRepo(query: string) {
   const isUrl = /^[a-z][\w+.-]*:\/\//i.test(query) || /^(?:www\.)?github\.com\//i.test(query);
+  if (!isUrl && (/\/\/|^www\.|^https?:|^[\w.-]+\.[a-z]+\/|^\S+[?#]/i.test(query)
+      || /(?:^|\s)\S+:\/\//.test(query))) {
+    throw new RangeError("URLは公開GitHubリポジトリまたはリリースだけを指定してください。");
+  }
   let path = query;
   if (isUrl) {
     try {
