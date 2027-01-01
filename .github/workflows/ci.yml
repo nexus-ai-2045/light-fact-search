@@ -41,3 +41,12 @@ jobs:
           console.log("構文エラー", bad);
           process.exit(bad ? 1 : 0);
           ' $(find src -name '*.ts')
+
+  # main の必須チェック名。このワークフローのジョブが全部成功した時だけ成功にする。
+  all-green:
+    if: always()
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - run: test "${{ needs.check.result }}" = success
