@@ -1,0 +1,35 @@
+{
+  "search": {
+    "status": "complete",
+    "fetchedAt": "2025-01-01T00:00:00Z",
+    "expiresAt": "2025-01-01T06:00:00Z",
+    "hits": [
+      {
+        "title": "Example v1", "date": "2024-12-28", "verification": "candidate",
+        "url": "https://github.com/example/project/releases/tag/v1", "sourceKey": "github:example/project"
+      },
+      {
+        "title": "Example evaluation", "date": "2024-12-30", "verification": "candidate",
+        "url": "https://doi.org/10.1234/example", "sourceKey": "doi:10.1234/example"
+      }
+    ]
+  },
+  "claims": [
+    {
+      "id": "c1", "text": "例のツールは v1 で CSV を出力できる。",
+      "evidence": [
+        {
+          "sourceKey": "github:example/project", "url": "https://github.com/example/project/releases/tag/v1",
+          "origin": "project", "quote": "v1 に CSV 出力を追加した。",
+          "checkedAt": "2025-01-01T00:10:00Z", "review": "current", "stance": "supports"
+        },
+        {
+          "sourceKey": "doi:10.1234/example", "url": "https://doi.org/10.1234/example",
+          "origin": "test-lab", "quote": "独自に v1 を実行し CSV の出力を確認した。",
+          "checkedAt": "2025-01-01T00:20:00Z", "review": "current", "stance": "supports"
+        }
+      ]
+    },
+    { "id": "c2", "text": "v1 は PDF も出力できる。", "evidence": [] }
+  ]
+}
